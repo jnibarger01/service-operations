@@ -39,3 +39,12 @@ test('connectivity error retains edit across reconnect',async()=>{
   assert.equal(state.pending.length,1);
   assert.equal(state.records.length,1);
 });
+test('parallel saves cannot drop a newer pending edit',async()=>{
+  const {client}=mock(); let finish;
+  client.rpc=()=>new Promise(resolve=>{finish=()=>resolve({data:{...record,version:2}})});
+  const w=cloudWorkspace(client,workspace);
+  const first=w.save(record,{status:'one'});
+  await new Promise(resolve=>setImmediate(resolve));
+  await assert.rejects(w.save(record,{status:'two'}),/already in progress/);
+  finish();await first;
+});

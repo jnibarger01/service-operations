@@ -2,7 +2,7 @@
   'use strict';
   function cloudWorkspace(client, workspaceId, {onChange=()=>{}, onStatus=()=>{}}={}) {
     if(!client || !workspaceId) throw new Error('Authenticated client and workspace ID required');
-    let channel, dirty = new Map(), online = true;
+    let channel, dirty = new Map(), inFlight = new Set(), online = true;
     const key = (id)=>String(id);
     async function identity(){
       const {data,error}=await client.auth.getUser();
@@ -20,6 +20,8 @@
       if(!record?.id || !Number.isSafeInteger(record.version) || record.version<0) throw new Error('Versioned record required');
       if(record.workspace_id!==workspaceId) throw new Error('Workspace mismatch');
       const id=key(record.id);
+      if(inFlight.has(id)) throw new Error('Save already in progress for this record');
+      inFlight.add(id);
       dirty.set(id,{record,payload});
       try {
         const {data,error}=await client.rpc('so_update_ro',{
@@ -38,6 +40,8 @@
       } catch(error){
         online=false; onStatus(error.code==='CONFLICT'?'conflict':'offline');
         throw error;
+      } finally {
+        inFlight.delete(id);
       }
     }
     function subscribe(){
