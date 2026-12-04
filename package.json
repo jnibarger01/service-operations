@@ -1,0 +1,9 @@
+{
+  "name": "service-operations",
+  "private": true,
+  "version": "0.14.0-draft",
+  "scripts": {
+    "test": "node logic.test.cjs && node integration.test.cjs && node dispatch.test.cjs && node simulation.test.cjs && node cloud-v11.test.cjs && node browser.test.cjs"
+  },
+  "devDependencies": {"playwright": "1.58.2"}
+}
