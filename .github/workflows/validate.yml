@@ -12,5 +12,5 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: node logic.test.cjs && node integration.test.cjs && node dispatch.test.cjs && node simulation.test.cjs && node cloud-v11.test.cjs && node browser.test.cjs
-      - run: for f in logic.js cloud.js upgrade.js domain.js dispatch.js scheduling.js simulation.js cloud-v11.js integration.js operations.js; do node --check "$f"; done
+      - run: node logic.test.cjs && node integration.test.cjs && node dispatch.test.cjs && node simulation.test.cjs && node cloud-v11.test.cjs && node browser.test.cjs && node dashboard.test.cjs
+      - run: for f in logic.js cloud.js upgrade.js domain.js dispatch.js scheduling.js simulation.js cloud-v11.js integration.js operations.js dashboard.js; do node --check "$f"; done

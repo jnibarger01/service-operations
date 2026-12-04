@@ -19,3 +19,9 @@ Reminders refresh while the Automation page is open. Summaries can be copied man
 
 ## Tests
 `node logic.test.cjs` (six assertions). `node --check logic.js`, `node --check cloud.js`, `node --check upgrade.js`. Browser and live Supabase integration not fully verified.
+
+## Executive dashboard
+
+The dashboard is the default view and follows the supplied Service Operations design. Its queue, technicians, appointments, lane counts, turnaround, and bay utilization read the same local browser data as the existing workflow pages. Add or edit an RO in Repair Orders and return to Dashboard to see the update. The search finds a saved RO and opens its dispatch row. Empty metrics are shown honestly; loaner inventory is not configured. The badge says Local Operations because this view does not receive a live dealership feed. An approved shared workspace and vendor integrations remain separate work.
+
+Run `npm test` for unit, browser, and dashboard create-to-display checks. Browser tests require Playwright Chromium (`npx playwright install chromium`).
