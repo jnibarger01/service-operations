@@ -1,6 +1,6 @@
 # Service Operations V7–V14 implementation draft
 
-This branch extends the deployed V6 static app with a local shift command center, workforce and scheduling engines, synthetic service-day simulation, role views, CSV/JSON import foundation and an optional Supabase V11 migration. It remains a demonstration draft; see [verification report](docs/FINAL_VERIFICATION_REPORT.md) and [security assessment](docs/SECURITY_ASSESSMENT.md) before any operational use. No live Supabase project or dealership system is connected.
+This branch extends the deployed V6 static app with a local shift command center, workforce and scheduling engines, synthetic service-day simulation, role views, CSV/JSON import foundation and an optional Supabase V11 migration. It remains a demonstration draft; see [verification report](docs/FINAL_VERIFICATION_REPORT.md) and [security assessment](docs/SECURITY_ASSESSMENT.md) before any operational use. A dedicated Supabase project now hosts an optional authenticated team board. The dealership DMS is not connected.
 
 The V6 deployment is recoverable at commit `68148e5b85b11cc51b5deec8fe49a8ef9e7d9e91`.
 Static GitHub Pages application. Open index.html or serve with `python -m http.server 8080`. No build required.
@@ -11,18 +11,21 @@ Upload this directory to a GitHub repository, enable Pages from main / root. Do 
 ## Modules
 Capacity, dispatch, waiters, email import, appointments, checklist, performance, smart dispatch, shop map, analytics, automation, shared workspace. Priority scores and capacity forecasts are advisory. Configure staffing and bays to match the actual shop. Unknown labor is excluded from forecasts. Local storage is not encrypted; use synthetic data until dealership approval.
 
-## Optional shared workspace
-Run schema.sql once in an approved Supabase project using the SQL editor. Disable public signups, provision approved Auth users, insert a board with a UUID and initial payload from a clean export, and insert service_members rows using Auth user UUIDs. Advisors can read; dispatchers and managers can publish. Enter project URL, publishable/anon key, workspace UUID and credentials in Shared workspace. Never use a service-role key. Pull before publishing; publishing uses optimistic version matching. This is manual snapshot synchronization, not real-time collaborative editing. Sign-in tokens are memory-only and expire; sign in again as needed. Local data remains after sign-out. Do not use on shared devices with real records. Validate RLS and concurrency against a test project before production.
+## Shared workspace
+
+The deployed app can connect to the dedicated Service Operations Supabase project. In Settings → Shared workspace, an invited user creates an account, verifies the email address, signs in, and opens the team board. The first administrator invitation is provisioned in the project. Every screen uses the same board data; edits to ROs, appointments, technicians, bays, loaners, and settings save to a versioned Supabase record. Realtime notifications trigger a reload. Conflicts retain local edits and require an explicit reload or reviewed publish. Sign out clears a loaded team board from the browser.
+
+The project URL, workspace ID, and publishable key in `shared-sync.js` are public client configuration; no service-role key is in the app. The database enforces membership with RLS and narrow RPCs. The initial schema is in `migrations/002_shared_board.sql`, with verified-email and invitation updates in `003_verified_invitation.sql` and `004_team_invitations.sql`. See [setup and security notes](docs/SUPABASE_SETUP.md). The previous V6 manual snapshot and V11 adapter remain in source for history but are not the active shared-board UI.
 
 ## Automation
 Reminders refresh while the Automation page is open. Summaries can be copied manually. No background jobs, email sending or DMS integration.
 
 ## Tests
-`node logic.test.cjs` (six assertions). `node --check logic.js`, `node --check cloud.js`, `node --check upgrade.js`. Browser and live Supabase integration not fully verified.
+`npm test` covers local workflow logic, desktop/mobile navigation, and a mocked authenticated browser save through the shared-board RPC. Anonymous and uninvited database access have been checked against the dedicated project. A verified human session and cross-device live acceptance remain to be completed.
 
 ## Executive dashboard
 
-The dashboard is the default view and follows the supplied Service Operations design. Its queue, technicians, appointments, lane counts, turnaround, and bay utilization read the same local browser data as the existing workflow pages. Add or edit an RO in Repair Orders and return to Dashboard to see the update. The search finds a saved RO by ID, customer, advisor, vehicle, or service and opens its dispatch row. Settings includes the advanced operations tools. Customers are derived from saved repair orders, and local loaner inventory can be added and assigned to open ROs. Empty metrics are shown honestly. The badge says Local Operations because this view does not receive a live dealership feed. An approved shared workspace and vendor integrations remain separate work.
+The dashboard is the default view and follows the supplied Service Operations design. Its queue, technicians, appointments, lane counts, turnaround, and bay utilization read the same local browser data as the existing workflow pages. Add or edit an RO in Repair Orders and return to Dashboard to see the update. The search finds a saved RO by ID, customer, advisor, vehicle, or service and opens its dispatch row. Settings includes the advanced operations tools. Customers are derived from saved repair orders, and local loaner inventory can be added and assigned to open ROs. Empty metrics are shown honestly. The badge says Local Operations because this view does not receive a live dealership feed. The shared workspace is available through Settings; a dealership DMS integration remains separate work.
 
 Run `npm test` for unit, browser, and dashboard create-to-display checks. Browser tests require Playwright Chromium (`npx playwright install chromium`).
 

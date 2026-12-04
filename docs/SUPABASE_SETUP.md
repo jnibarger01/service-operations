@@ -1,20 +1,22 @@
-# Optional authenticated workspace (V11 foundation)
+# Service Operations shared workspace
 
-The standalone application uses synthetic local data. It does not connect to Supabase or upload local records automatically. This migration is for a disposable local project or an explicitly approved project only.
+Project: `service-operations` in the `jnibarger01` Supabase organization. The static app holds only the project URL, publishable key, and workspace ID. Its dedicated schema uses `so_workspaces`, `so_invitations`, `so_memberships`, `so_boards`, and `so_audit`. RLS blocks anonymous reads and nonmembers. A verified, invited email can claim membership. Every board write goes through `so_save_board` with a required version; concurrent writes fail with a conflict.
 
-1. Disable public signups and configure invitations in Supabase Auth.
-2. Run `migrations/001_workspace.sql` in the SQL editor as an administrator. Do not commit project credentials.
-3. Create a workspace and provision users in Auth, then insert membership rows with exact Auth user IDs. Initial repair orders require an administrator-controlled import; no public insert grant exists.
-4. Supply only the project URL and publishable key to a browser client. Never use a service-role key in frontend code.
-5. Integrate `cloud-v11.js` through an explicit authenticated workspace opt-in. `save` uses a versioned RPC. A `CONFLICT` or network failure retains the pending edit in memory and requires user review; it never silently overwrites server data. Pending edits must be exported or persisted securely by the host UI before a reload.
-6. Enable `so_repair_orders` in the Realtime publication in the approved project if live subscriptions are desired. The client filters by workspace; RLS is the actual access boundary. Reconnect always reloads current records.
+## First sign in
 
-## Security model
+1. Open the published Service Operations site and choose **Connect team workspace** or Settings → Shared workspace.
+2. Choose **Create invited account** with the invited email and a password entered only in the browser. Verify the email using the Supabase message.
+3. Return to the site, choose **Sign in**, then **Open shared board**. The app warns before replacing any browser-local records.
+4. Once signed in as administrator, add other invited emails in **Team invitations**. Each person must verify an account and sign in.
 
-All tables have RLS and no anonymous grants. Authenticated users can read only workspace records. Only administrator, manager, and dispatcher roles may call the whole-record update RPC. Other roles are currently read-only. Membership and initial record provisioning are administrator tasks; there is no public provisioning API. The update RPC checks role and expected version in one database transaction, then appends an audit entry. Assignment exclusion constraints prevent overlapping technician or bay reservations in the same workspace.
+The account session is memory-only. A page reload requires another sign in. The current board is cached in browser storage while in use; Sign out clears a loaded team board. Export a backup before discarding pending conflicts.
 
-## Required live validation before operational use
+## Sync behavior
 
-This code has local unit tests only. In a disposable Supabase project, verify access as users from two workspaces; denied cross-tenant reads and writes; denied advisor/technician/parts writes; concurrent version conflicts; RLS on Realtime; audit insertion; overlapping assignment rejection; reconnect behavior; and rollback of the migration. Do not use dealership records until those tests pass and the organization approves the workspace.
+The app saves a complete versioned board containing repair orders, appointments, workforce, bays, loaners, and settings. The last local edit is retained while a save is in flight. Realtime signals trigger a fresh RLS-checked board read. A version conflict stops writes so another person's edits cannot be silently overwritten. **Reload latest** discards local pending edits after confirmation. **Publish local after review** retries against the newest version only after explicit confirmation.
 
-Documentation reference: [Supabase RLS guide](https://supabase.com/docs/guides/database/postgres/row-level-security) and [Postgres changes guide](https://supabase.com/docs/guides/realtime/postgres-changes).
+The shared board is not a DMS feed, customer messaging service, or payroll system. The standalone role pages are workflow views, not permission boundaries. All invited members can write the board; administrators can add invitations. Do not use real dealership records until the organization approves this handling model and live user acceptance is complete.
+
+## Verification
+
+Browser tests exercise authentication and the save RPC using a mock client. The dedicated project has RLS enabled on all application tables; anonymous REST reads and writes return 401, and an authenticated role without membership sees zero boards. A real verified-user login, cross-device update, conflict, and recovery test still require the administrator to complete sign up.
