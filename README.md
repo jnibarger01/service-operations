@@ -1,4 +1,8 @@
-# Service Operations V6
+# Service Operations V7–V14 implementation draft
+
+This branch extends the deployed V6 static app with a local shift command center, workforce and scheduling engines, synthetic service-day simulation, role views, CSV/JSON import foundation and an optional Supabase V11 migration. It remains a demonstration draft; see [verification report](docs/FINAL_VERIFICATION_REPORT.md) and [security assessment](docs/SECURITY_ASSESSMENT.md) before any operational use. No live Supabase project or dealership system is connected.
+
+The V6 deployment is recoverable at commit `68148e5b85b11cc51b5deec8fe49a8ef9e7d9e91`.
 Static GitHub Pages application. Open index.html or serve with `python -m http.server 8080`. No build required.
 
 ## Deploy
