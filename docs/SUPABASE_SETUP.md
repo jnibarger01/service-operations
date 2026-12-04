@@ -9,7 +9,7 @@ Project: `service-operations` in the `jnibarger01` Supabase organization. The st
 3. Return to the site, choose **Sign in**, then **Open shared board**. The app warns before replacing any browser-local records.
 4. Once signed in as administrator, add other invited emails in **Team invitations**. Each person must verify an account and sign in.
 
-The account session is memory-only. A page reload requires another sign in. The current board is cached in browser storage while in use; Sign out clears a loaded team board. Export a backup before discarding pending conflicts.
+The account session is memory-only. A page reload requires another sign in. The current board is cached in browser storage while in use. Sign out or reloading the page clears that cached board; sign in again to reload team data. Export any pending edits before a reload. Export a backup before discarding pending conflicts.
 
 ## Sync behavior
 
