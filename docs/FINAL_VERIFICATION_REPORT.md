@@ -20,6 +20,7 @@ This branch is a substantial implementation draft, not a production-ready V7–V
 - Baseline: six V6 logic assertions and three script syntax checks passed.
 - New focused tests: integration, dispatch/scheduling, simulation and cloud adapter passed.
 - Chromium desktop and 390px mobile smoke passed for command center, workforce, forecast, DMS import and simulation views.
+- GitHub Actions validation passed after pinning Ubuntu 24.04; the initial runner failed during browser setup before tests.
 - GitHub Pages compatibility is structurally preserved: static root index with relative scripts and no required build.
 - Live Supabase authentication, authorization, tenant isolation, concurrency, Realtime and recovery: BLOCKED without an authorized disposable project and integrated V11 UI.
 - Live production deployment and smoke: NOT IMPLEMENTED; requires authorized merge after required checks.
@@ -30,4 +31,4 @@ A synthetic 10-oil/4-complex-job, two-technician scenario with fixed 30/90 minut
 
 ## Release state
 
-Branch: `feat/service-operations-v7-v14`. PR, final SHA, and release ZIP are recorded in the implementation ledger after creation. Deployment: V6 unchanged. See `SECURITY_ASSESSMENT.md` for material limitations and `GUIDES.md` for rollback.
+Branch: `feat/service-operations-v7-v14`. Draft PR: https://github.com/jnibarger01/service-operations/pull/1. Final SHA and source ZIP are recorded in the implementation ledger. Deployment: V6 unchanged. See `SECURITY_ASSESSMENT.md` for material limitations and `GUIDES.md` for rollback.

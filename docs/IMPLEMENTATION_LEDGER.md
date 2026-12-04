@@ -33,3 +33,5 @@
 - Chromium desktop and 390px mobile smoke passed for five new views. All ten scripts passed `node --check`; `git diff --check` passed.
 - Browser install used Playwright's Chromium fallback for unsupported CachyOS; a pre-existing compatible Chromium binary ran the smoke test.
 - No live cloud, DMS, or dealership data was used. Production remains V6.
+- Draft PR: https://github.com/jnibarger01/service-operations/pull/1. First CI attempt failed before tests because Playwright 1.58.2 did not support the `ubuntu-latest` runner; pinned Ubuntu 24.04, and run `47354678926` passed all checks at commit `47886e6`.
+- Release artifact: `service-operations-v7-v14-draft.zip` in the mission workspace, rebuilt from the final branch commit. This is a source archive, not a production release.
