@@ -1,0 +1,17 @@
+# Service Operations V6
+Static GitHub Pages application. Open index.html or serve with `python -m http.server 8080`. No build required.
+
+## Deploy
+Upload this directory to a GitHub repository, enable Pages from main / root. Do not commit operational exports, credentials or actual repair orders.
+
+## Modules
+Capacity, dispatch, waiters, email import, appointments, checklist, performance, smart dispatch, shop map, analytics, automation, shared workspace. Priority scores and capacity forecasts are advisory. Configure staffing and bays to match the actual shop. Unknown labor is excluded from forecasts. Local storage is not encrypted; use synthetic data until dealership approval.
+
+## Optional shared workspace
+Run schema.sql once in an approved Supabase project using the SQL editor. Disable public signups, provision approved Auth users, insert a board with a UUID and initial payload from a clean export, and insert service_members rows using Auth user UUIDs. Advisors can read; dispatchers and managers can publish. Enter project URL, publishable/anon key, workspace UUID and credentials in Shared workspace. Never use a service-role key. Pull before publishing; publishing uses optimistic version matching. This is manual snapshot synchronization, not real-time collaborative editing. Sign-in tokens are memory-only and expire; sign in again as needed. Local data remains after sign-out. Do not use on shared devices with real records. Validate RLS and concurrency against a test project before production.
+
+## Automation
+Reminders refresh while the Automation page is open. Summaries can be copied manually. No background jobs, email sending or DMS integration.
+
+## Tests
+`node logic.test.cjs` (six assertions). `node --check logic.js`, `node --check cloud.js`, `node --check upgrade.js`. Browser and live Supabase integration not fully verified.

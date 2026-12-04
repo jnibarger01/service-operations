@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict');const L=require('./logic.js');
+assert.equal(L.promise('345pm','2026-12-03'),'2026-12-03T15:45');assert.equal(L.promise('W','2026-12-03'),'');assert.ok(L.score({wait:true,status:'Ready',arrival:'2026-12-03T10:00'},Date.parse('2026-12-03T12:00'))>L.score({status:'Ready'},Date.parse('2026-12-03T12:00')));assert.equal(L.score({status:'Parts hold'}),-1);assert.equal(L.lane('A serv'),'Quick');assert.equal(L.lane('A serv, 2 recalls'),'Campaign');console.log('6 assertions passed');
