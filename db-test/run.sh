@@ -77,8 +77,17 @@ markers=$(psql_admin -c "select concat_ws(',',
 
 
 # ---- 4. Throwaway databases, always dropped.
-created=()
-cleanup(){ for d in "${created[@]:-}"; do [[ "$d" == so_dbtest_* ]] && psql_admin -c "drop database if exists \"$d\"" >/dev/null 2>&1 || true; done; }
+# fresh_db runs in a command-substitution subshell at both call sites, so an
+# in-memory list would lose its appends; register names in a file instead.
+created_registry="$(mktemp)"
+cleanup(){
+  [[ -f "$created_registry" ]] || return 0
+  local d
+  while IFS= read -r d; do
+    [[ "$d" == so_dbtest_* ]] && psql_admin -c "drop database if exists \"$d\"" >/dev/null 2>&1 || true
+  done < "$created_registry"
+  rm -f "$created_registry"
+}
 trap cleanup EXIT
 psql_admin -c "do \$\$ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
@@ -88,7 +97,7 @@ end \$\$"
 fresh_db(){
   local d="so_dbtest_$$_$1"
   psql_admin -c "create database \"$d\"" >/dev/null
-  created+=("$d")
+  printf '%s\n' "$d" >> "$created_registry"
   psql -X -q -v ON_ERROR_STOP=1 -d "$d" -f "$root/db-test/supabase-stub.sql" >/dev/null
   for f in "${migrations[@]}"; do psql -X -q -v ON_ERROR_STOP=1 -d "$d" -f "$f" >/dev/null; done
   if [[ -n "${SO_DB_TEST_EXTRA_SQL:-}" ]]; then
