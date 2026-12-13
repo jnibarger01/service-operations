@@ -14,3 +14,37 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node logic.test.cjs && node integration.test.cjs && node dispatch.test.cjs && node simulation.test.cjs && node cloud-v11.test.cjs && node browser.test.cjs && node dashboard.test.cjs && node platform.test.cjs && node shared-sync.test.cjs
       - run: for f in logic.js cloud.js upgrade.js domain.js dispatch.js scheduling.js simulation.js cloud-v11.js integration.js operations.js dashboard.js shared-sync.js; do node --check "$f"; done
+  database-security:
+    # Database security regression suite against a disposable Postgres 17
+    # service container. It never connects to the Supabase project.
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: PostgreSQL client
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Runner refuses hosted and production targets
+        run: bash db-test/runner-guard.sh
+      - name: Invitation regression test fails on 004 and passes on 005
+        run: bash db-test/prove-005.sh
+      - name: Database security suite
+        run: bash db-test/run.sh
+      - name: Rollback scripts keep the 005 invitation guard
+        run: bash db-test/rollback-check.sh
