@@ -5,6 +5,7 @@
   "scripts": {
     "test:db": "bash db-test/run.sh",
     "test:db:guard": "bash db-test/runner-guard.sh",
+    "test:db:cleanup": "bash db-test/cleanup-check.sh",
     "test:db:prove": "bash db-test/prove-005.sh",
     "test:db:rollback": "bash db-test/rollback-check.sh",
     "test": "node logic.test.cjs && node integration.test.cjs && node dispatch.test.cjs && node simulation.test.cjs && node cloud-v11.test.cjs && node browser.test.cjs && node dashboard.test.cjs && node platform.test.cjs && node shared-sync.test.cjs"
