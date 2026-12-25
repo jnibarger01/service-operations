@@ -42,6 +42,8 @@ jobs:
         run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
       - name: Runner refuses hosted and production targets
         run: bash db-test/runner-guard.sh
+      - name: Runner drops every throwaway database
+        run: bash db-test/cleanup-check.sh
       - name: Invitation regression test fails on 004 and passes on 005
         run: bash db-test/prove-005.sh
       - name: Database security suite
